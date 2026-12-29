@@ -1,0 +1,562 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm}
+\usepackage{newtxtext,newtxmath}
+\usepackage[textwidth=150mm,top=26mm,bottom=28mm,headheight=15pt]{geometry}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+
+\definecolor{navy}{HTML}{174A82}
+\definecolor{pine}{HTML}{006051}
+\definecolor{wine}{HTML}{78283A}
+
+\usepackage[colorlinks=true,linkcolor=navy,citecolor=pine,urlcolor=wine,
+  pdftitle={A Sharp Rank Bound for the Matrix LASSO},
+  pdfauthor={Samuil Petkov}]{hyperref}
+\emergencystretch=2em
+\clubpenalty=8000
+\widowpenalty=8000
+\displaywidowpenalty=8000
+\raggedbottom
+\numberwithin{equation}{section}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textsc{S. Petkov}}
+\fancyhead[R]{\small\textit{A Sharp Rank Bound for the Matrix LASSO}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\dd}{\mathrm{d}}
+\allowdisplaybreaks[2]
+\setlength{\parskip}{2pt}
+
+\title{\textbf{A Sharp Rank Bound for the Matrix LASSO}}
+\author{Samuil Petkov}
+\date{29 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The matrix LASSO can return a matrix of higher rank than the target,
+even with exact data. For a target of rank $r$ and an integer $k>r$,
+we determine the largest restricted isometry constant of order $r+k$
+that guarantees a unique minimizer of rank less than $k$.
+The noiseless threshold is $\sqrt{1-r/k}$, including equality.
+We also give the sharp threshold under a bound on the operator norm
+of the noise mapped back to matrix space. For each larger distortion
+below one, we construct a positive definite quadratic loss with a
+unique minimizer of rank $k$.
+\end{abstract}
+
+\noindent\textit{2020 Mathematics Subject Classification.} 62J07, 90C25, 15A18.\\
+\textit{Keywords.} Matrix LASSO, nuclear norm, restricted isometry, solution rank.
+
+\section{How many singular values can survive?}
+
+Suppose we observe a matrix $Y$ with just one nonzero singular
+value. Can a fit to these exact data have rank two? The nuclear
+norm is the sum of the singular values. Adding a penalty on this
+sum to the usual sum of squared errors shrinks the one nonzero
+singular value and leaves the others zero
+\cite[Theorem~2.1]{cai}. If the loss gives some directions more
+weight than others, a second singular value can appear.
+How unequal must the weights be? For a positive definite quadratic
+loss, the ratio of the largest weight to the smallest must exceed
+$3+2\sqrt{2}$. At every larger ratio we can construct such an example
+(Section~\ref{sec:condition}).
+
+\subsection{Measurements and rank}
+
+Let $\mathcal M=\mathbb R^{d_1\times d_2}$ with inner product
+$\langle B,C\rangle=\operatorname{tr}(B^\top C)$.
+Denote the Frobenius norm by $\|\cdot\|_F$ and write
+$\sigma_1(B)\ge\sigma_2(B)\ge\cdots$ for the singular values.
+The operator and nuclear norms are $\|B\|=\sigma_1(B)$
+and $\|B\|_*=\sum_i\sigma_i(B)$.
+
+A linear map $\mathcal A\colon\mathcal M\to\mathbb R^m$ gives
+the observations $y=\mathcal A Y+\xi$, where $\xi$ is the
+measurement error. For a fixed $\lambda>0$, the matrix LASSO
+\cite{candes} minimizes
+\begin{equation}\label{eq:data}
+  \frac12\|\mathcal A X-y\|_2^2+\lambda\|X\|_*
+  \qquad (X\in\mathcal M).
+\end{equation}
+We minimize over matrices of all ranks. For a target of rank $r$ we
+want to rule out estimates of rank $k$ or higher, where $1\le r<k\le\min(d_1,d_2)$.
+
+Suppose $\|\mathcal A^*\xi\|\le\lambda\varepsilon$ for a given
+$0\le\varepsilon<1$. Here $\mathcal A^*$ is the adjoint for
+the Frobenius and Euclidean inner products. This noise bound
+controls the linear term in the loss. To control the quadratic
+term we use restricted isometry \cite{recht}, with the squared-norm
+convention. At order $s$
+and distortion $\delta\in[0,1)$, this means that every matrix
+$D$ of rank at most $s$ satisfies
+\begin{equation}\label{eq:rip}
+ (1-\delta)\|D\|_F^2\le\|\mathcal A D\|_2^2\le(1+\delta)\|D\|_F^2.
+\end{equation}
+Denote the least such distortion by $\delta_s$ whenever one exists.
+
+\begin{theorem}\label{th:main}
+Fix $r,k,\lambda,\varepsilon$ as above. Suppose $\rank Y=r$ and
+$\|\mathcal A^*\xi\|\le\lambda\varepsilon$. Define
+\begin{equation}\label{eq:threshold}
+ \delta_*=
+ \sqrt{\frac{(k-r)(1-\varepsilon)^2}
+  {r(1+\varepsilon)^2+(k-r)(1-\varepsilon)^2}}.
+\end{equation}
+If \eqref{eq:rip} holds at order $r+k$ with $\delta\le\delta_*$,
+then \eqref{eq:data} has a unique minimizer and its rank is
+strictly less than $k$.
+
+For every $\delta_*<\delta<1$ there are $\mathcal A,Y,\xi$ in
+the given matrix dimensions for which $\delta_{r+k}=\delta$,
+$\rank Y=r$ and $\|\mathcal A^*\xi\|=\lambda\varepsilon$,
+and the unique minimizer has rank $k$. These examples use
+$m=d_1d_2$ measurements and satisfy \eqref{eq:rip} at every order.
+\end{theorem}
+
+The guarantee is uniform over the number of measurements.
+The examples show sharpness of the constant at the stated order.
+They do not determine the smallest possible order or the best
+constant for each fixed smaller measurement count.
+
+With no noise, \eqref{eq:threshold} becomes
+$\delta_*=\sqrt{1-r/k}$. Taking $k=r+1$ shows that
+$\delta_{2r+1}\le1/\sqrt{r+1}$ precludes any increase in rank.
+The rank can decrease, since we impose no lower bound on
+the nonzero singular values of $Y$.
+
+\subsection{Comparison with earlier estimates}
+
+McRae \cite[Theorem~1]{mcrae} proves uniqueness and a rank bound of
+$(1+25u^2)r$ when
+\[
+ u=\delta_{2r}+\|\mathcal A^*\xi\|/\lambda\le1/16 .
+\]
+His theorem requires restricted isometry only at order $2r$.
+In Theorem~\ref{th:main} the required order grows with the rank
+we wish to exclude. For example, with $k=2r$ and
+$\varepsilon=1/3$, the condition is $\delta_{3r}\le1/\sqrt5$.
+This permits noise beyond the small-noise range above.
+
+Bach \cite{bach} studies consistency of the estimated rank.
+For positive semidefinite matrices, Yang, Song, Shen and Ma
+\cite[Theorem~2]{yang} give an exact rank guarantee under
+additional bounds involving the signal, conditioning and penalty.
+Agterberg and Vidal \cite[Theorem~2]{agterberg} obtain rank at most $r$
+in a positive semidefinite sensing model by proving agreement
+with a factored estimator under their statistical assumptions.
+
+A bound on the solution rank also matters for factored algorithms.
+McRae and Zhang \cite[Theorem~4]{mcraezhang} use the existence of
+a convex optimum of sufficiently low rank in an exact optimality result.
+Zhang \cite[Theorem~2 and Remark~5]{zhang} bounds the estimation
+error of global minimizers, including those of the convex problem.
+A small error still allows extra singular values of arbitrarily
+small size. Here we bound the rank itself.
+
+There is a related constant in a vector problem. For a signal
+with $r$ nonzero entries, Chen and Ge \cite[Theorem~3.1 in the preprint]{chen}
+consider the first $j$ indices chosen by generalized orthogonal
+matching pursuit from noiseless data. An isometry constant strictly
+below $\sqrt{j/(r+j)}$ at order $r+j$ ensures that at least one
+of the chosen indices belongs to the support of the signal.
+The same fraction occurs in \eqref{eq:threshold} at zero noise
+when $j=k-r$. Here the isometry order is $r+k$, and the conclusion
+includes the endpoint.
+
+\section{A certificate for the rank bound}\label{sec:path}
+
+Put $H=\mathcal A^*\mathcal A$ and $E=\mathcal A^*\xi/\lambda$.
+Expanding the square in \eqref{eq:data} and dropping
+$\|\xi\|_2^2/2+\lambda\langle E,Y\rangle$ gives the objective
+\begin{equation}\label{eq:objective}
+ F_H(X)=\tfrac12\langle X-Y,H(X-Y)\rangle+
+          \lambda\bigl(\|X\|_*-\langle E,X\rangle\bigr).
+\end{equation}
+We prove the rank bound for any self-adjoint positive
+semidefinite $H$ on $\mathcal M$ with $\langle D,HD\rangle$
+in place of $\|\mathcal A D\|_2^2$ in \eqref{eq:rip}, and any
+$E$ with $\|E\|\le\varepsilon$. In this formulation we can vary
+$H$ while keeping $E$ fixed.
+
+\subsection{One certificate for all minimizers}
+
+Join the identity operator to $H$ by
+$H_t=(1-t)I+tH$ for $0\le t\le1$.
+For any minimizer $X$ of $F_{H_t}$ define
+\begin{equation}\label{eq:cert}
+ D=(Y-X)/\lambda,\qquad W=H_tD+E.
+\end{equation}
+The optimality condition says that $W$ is a subgradient of the
+nuclear norm at $X$, meaning that
+\[
+  \|B\|_*\ge\|X\|_*+\langle W,B-X\rangle
+  \qquad\text{for all }B\in\mathcal M .
+\]
+Indeed, compare $X$ with $X+h(B-X)$ for $0<h<1$.
+By convexity the nuclear norm increases by at most
+$h(\|B\|_*-\|X\|_*)$. Divide the objective difference by
+$\lambda h$ and let $h$ decrease to zero to obtain the inequality.
+Conversely, using the inequality in the objective difference
+$F_{H_t}(B)-F_{H_t}(X)$ leaves a nonnegative quadratic lower bound.
+
+By duality \cite{watson} the subgradient condition amounts to
+\begin{equation}\label{eq:dual}
+ \|W\|\le1,\qquad \langle W,X\rangle=\|X\|_* .
+\end{equation}
+We call $W$ the certificate. To see the equivalence, test the
+subgradient inequality at $0$ and $2X$ to get equality in the
+pairing. The remaining condition is
+$\langle W,B\rangle\le\|B\|_*$ for all $B$, equivalent to the
+norm bound by expanding $B$ in singular vectors.
+
+A matrix $W$ of operator norm at most one is a contraction.
+For such a matrix put
+$\mathcal S(W)=\ker(I-W^\top W)$. This is the space of vectors
+whose length $W$ preserves. If $X$ has a positive singular value
+with right and left singular vectors $v_i,u_i$, then
+$u_i^\top Wv_i\le1$. Equality in \eqref{eq:dual} forces
+$Wv_i=u_i$ for each such pair. Since $W^\top$ is also a contraction,
+$W^\top u_i=v_i$. Writing $\operatorname{row}(X)$ for the row space, we obtain
+\begin{equation}\label{eq:row}
+ \operatorname{row}(X)\subseteq\mathcal S(W),\qquad
+ W^\top X=|X|,\qquad |X|=(X^\top X)^{1/2}.
+\end{equation}
+In particular the dimension of $\mathcal S(W)$ bounds the rank
+of $X$. This dimension may exceed the rank, which is the issue at
+$\delta=\delta_*$.
+
+\begin{lemma}\label{lem:cert}
+For every $t$ a minimizer exists. The certificate $W_t$ is common
+to all minimizers at $t$ and is continuous in $t$.
+If $\dim\mathcal S(W_1)\le k$, the final minimizer is unique.
+\end{lemma}
+\begin{proof}
+The tilted penalty in \eqref{eq:objective} is at least
+$\lambda(1-\varepsilon)\|X\|_*$. Comparison with $F_{H_t}(0)$
+puts every minimizer in one compact ball and gives existence.
+If $X_1,X_2$ are minimizers, put $B=X_1-X_2$.
+The value at their midpoint is at most the minimum minus
+$\langle B,H_tB\rangle/8$, by convexity of the penalty.
+Thus $H_tB=0$ by positive semidefiniteness, giving a common
+$W_t$ in \eqref{eq:cert}.
+
+For any sequence $t_n\to t$, every converging subsequence of
+minimizers has a limit minimizing $F_{H_t}$ by continuity of
+the objective in both variables. Compactness and uniqueness of
+the certificate now give $W_{t_n}\to W_t$.
+Finally, at $t=1$ the rows of $B$ belong to $\mathcal S(W_1)$
+by \eqref{eq:row}. If this space has dimension at most $k$, the
+lower bound in \eqref{eq:rip} and $HB=0$ give $B=0$.
+\end{proof}
+
+\subsection{First contact}
+
+At $t=0$, completing the square gives singular value shrinkage
+of $Y+\lambda E$ with threshold $\lambda$ \cite{cai}. Each singular value
+$z$ becomes $\max\{z-\lambda,0\}$. Hence $W_0$
+is obtained from $Y/\lambda+E$ by replacing every singular value
+above one by one. Since $Y$ has rank $r$, the variational principle
+applied on $\ker Y$ gives
+$\sigma_{r+1}(W_0)\le\varepsilon<1$.
+
+If the $k$th singular value of $W_t$ stays below one, the result
+follows from \eqref{eq:row} and Lemma~\ref{lem:cert}. Otherwise
+take the first $t$ for which $\sigma_k(W_t)=1$.
+Such a first time exists by continuity and is positive.
+
+Take a sequence of minimizers at times increasing to $t$ from below.
+Their ranks are less than $k$. A convergent subsequence gives a
+minimizer $X$ at $t$ of rank at most $k-1$, since this rank
+constraint is closed. Put $W=W_t$ and choose a $k$-dimensional
+subspace $S$ with
+\[
+ \operatorname{row}(X)\subseteq S\subseteq\mathcal S(W).
+\]
+We call this event first contact. The remaining question is how
+much the quadratic loss must change before it can occur.
+
+\section{The angle forced by first contact}\label{sec:angle}
+
+At first contact let $D$ be as in \eqref{eq:cert}.
+We have $D\ne0$, since otherwise $W=E$ has norm less than one.
+For each subspace $T\subseteq\mathbb R^{d_2}$ write $P_T$
+for the orthogonal projection onto $T$. Take
+$V=S+\operatorname{row}(Y)$ and put
+\[
+ Z=(H_tD)P_V=(W-E)P_V .
+\]
+The following bound is where the order $r+k$ enters.
+
+\begin{lemma}\label{lem:compression}
+For every subspace $V'$ containing $\operatorname{row}(D)$
+with $\dim V'\le r+k$,
+\[
+ \|(H_t D-D)P_{V'}\|_F\le t\delta\|D\|_F .
+\]
+In particular $\|Z-D\|_F\le t\delta\|D\|_F$.
+\end{lemma}
+\begin{proof}
+Right multiplication by $P_{V'}$ is the orthogonal projection
+of $\mathcal M$ onto the matrices with rows in $V'$. Every
+matrix in that linear space has rank at most $r+k$. By
+\eqref{eq:rip} the compression of $H_t-I$ to this space is
+self-adjoint with all Rayleigh quotients in $[-t\delta,t\delta]$.
+Its operator norm in the Frobenius metric is at most $t\delta$.
+Apply the compressed operator to $D$. For $V'=V$ the row condition
+holds by construction and $\dim V\le k+r$.
+\end{proof}
+
+The lemma bounds the part of $H_tD-D$ visible on $V'$. Restricted
+isometry alone need not control the whole image. At the endpoint
+we use the freedom to choose $V'$ a second time.
+
+\subsection{Two components of the compressed image}
+
+Write
+\[
+ d=D/\|D\|_F,\qquad c=\langle Z,d\rangle,\qquad R=Z-cd .
+\]
+Thus $R$ is perpendicular to $D$ and $c>0$ by
+Lemma~\ref{lem:compression} and $t\delta<1$.
+Set $j=k-r$, $a=1+\varepsilon$ and $b=1-\varepsilon$.
+
+\begin{lemma}\label{lem:components}
+At first contact we have
+\[
+ c\le a\sqrt r,\qquad \|R\|_F\ge b\sqrt j .
+\]
+Equality in the first estimate forces $\rank D\le r$.
+Equality in the second forces $X$ to vanish on a
+$j$-dimensional subspace of $S$.
+\end{lemma}
+\begin{proof}
+Let $d_i$ be the singular values of $D$. The subgradient
+inequality at $X$ and Mirsky's singular value inequality
+\cite{mirsky,foucart} give
+\begin{align}
+ \langle W,D\rangle
+ &\le(\|Y\|_*-\|X\|_*)/\lambda \notag\\
+ &\le \sum_{i\le r}d_i-\sum_{i>r}d_i .\label{eq:mirsky}
+\end{align}
+For the second line, use
+$\|Y-\lambda D\|_*\ge\sum_i|\sigma_i(Y)-\lambda d_i|$
+and $\sigma_i(Y)=0$ for $i>r$.
+
+For completeness, the singular value inequality used here follows
+from the eigenvalue version by replacing each rectangular matrix
+$B$ by the symmetric block matrix with off-diagonal blocks
+$B,B^\top$ and zero diagonal blocks. Its eigenvalues are the
+pairs $\pm\sigma_i(B)$ and any remaining zeros, so both sides
+double. For symmetric matrices, add the spectral terms of their
+difference one at a time. At each rank-one step all ordered
+eigenvalues move in the same weak direction by the min--max
+principle. Their total absolute change is the absolute trace of
+that step. The triangle inequality and summation over the steps
+give the desired bound.
+
+Since $DP_V=D$ and $|\langle E,D\rangle|\le\varepsilon\|D\|_*$,
+\eqref{eq:mirsky} implies
+\begin{equation}\label{eq:parallel}
+ c\|D\|_F
+ =\langle W-E,D\rangle
+ \le a\sum_{i\le r}d_i-b\sum_{i>r}d_i
+ \le a\sqrt r\,\|D\|_F .
+\end{equation}
+Equality forces every $d_i$ with $i>r$ to vanish, since $b>0$.
+
+For the other component, at least $j$ dimensions of $S$ lie in
+$\ker Y$. Choose a $j$-dimensional subspace $J\subseteq S\cap\ker Y$
+and put $U=WP_J/\sqrt j$. The restriction of $W$ to $J$ is
+an isometry, so $\|U\|_F=1$ and $\|U\|_*=\sqrt j$.
+By \eqref{eq:row} and $YP_J=0$,
+\[
+ \langle U,D\rangle=-\frac{\operatorname{tr}(P_J|X|)}
+                                  {\lambda\sqrt j}\le0 .
+\]
+Since $J\subseteq V$ and $W$ preserves lengths on $J$,
+$\langle U,Z\rangle=\sqrt j-\langle U,E\rangle\ge b\sqrt j$.
+Consequently
+\begin{equation}\label{eq:perp}
+ \|R\|_F\ge\langle U,R\rangle
+ =\langle U,Z\rangle-c\langle U,d\rangle\ge b\sqrt j .
+\end{equation}
+If equality holds then $R=b\sqrt j\,U$ and
+$\operatorname{tr}(P_J|X|)=0$. Positivity of $|X|$ gives
+$J\subseteq\ker |X|=\ker X$.
+\end{proof}
+
+\subsection{Why equality still excludes rank \texorpdfstring{$k$}{k}}
+
+The squared distance from $d$ to the line spanned by $Z$ is
+$1-c^2/\|Z\|_F^2$. The particular point $Z/\|D\|_F$ on that line
+has distance at most $t\delta$ by Lemma~\ref{lem:compression}.
+Thus Lemma~\ref{lem:components} gives
+\begin{equation}\label{eq:angle}
+ (t\delta)^2\ \ge\
+ \frac{\|Z-D\|_F^2}{\|D\|_F^2}\ \ge\
+ \frac{\|R\|_F^2}{c^2+\|R\|_F^2}\ \ge\
+ \frac{jb^2}{ra^2+jb^2}=\delta_*^2 .
+\end{equation}
+If $\delta\le\delta_*$, first contact can occur only at
+$t=1$ with $\delta=\delta_*$ and equality throughout.
+Both component bounds must then be equalities.
+In particular $X$ has rows in $S$ and vanishes on $J$, so
+$\rank X\le k-j=r$.
+
+We now have the rank bound for the limiting minimizer. To prove uniqueness we still need to control
+the other directions on which $W$ might preserve length.
+Set
+\[
+ L=\operatorname{row}(D)+J\subseteq V .
+\]
+By \eqref{eq:parallel}, $\dim L\le r+j=k$.
+Also $Z=cd+b\sqrt j\,U$ has rows in $L$, so $(HD)P_L=Z$.
+For any unit vector $v\perp L$, the subspace $L+\mathbb R v$
+has dimension at most $k+1\le k+r$.
+Applying Lemma~\ref{lem:compression} to this larger space gives
+\[
+ \delta^2\|D\|_F^2
+ \ge \|(HD-D)P_{L+\mathbb R v}\|_F^2
+ =\|Z-D\|_F^2+\|(HD)v\|_2^2 .
+\]
+By equality in \eqref{eq:angle} the first term already equals
+the left-hand side. Hence $HD$ vanishes on $L^\perp$.
+On this complement $W$ agrees with $E$, a strict contraction.
+It follows that $\mathcal S(W)\cap L^\perp=\{0\}$, so
+$\dim\mathcal S(W)\le k$. Lemma~\ref{lem:cert} now gives uniqueness.
+This proves the guarantee in Theorem~\ref{th:main}.
+
+\section{Examples at and above the threshold}\label{sec:examples}
+
+We construct the target and the intended minimizer first.
+Their difference determines one matrix direction. The optimality
+condition prescribes its image under the loss operator. A reflection
+gives a positive definite loss with the required distortion.
+
+Recall that $j=k-r$, $a=1+\varepsilon$ and $b=1-\varepsilon$.
+Choose $P,Q\in\mathcal M$ with ones in the first $r$ and the next
+$j$ diagonal positions, respectively, and zeros elsewhere.
+They are Frobenius orthogonal. Set
+\[
+ C=ra^2+jb^2,\qquad w=\frac C{ra},\qquad E=-\varepsilon P+\varepsilon Q .
+\]
+For a parameter $s\ge0$, let
+\begin{align*}
+ X&=\lambda(P+sQ), &Y&=\lambda(1+w)P,\\
+ D&=(Y-X)/\lambda=wP-sQ, &Z&=aP+bQ .
+\end{align*}
+Then $\|E\|=\varepsilon$ and $Z+E=P+Q$ satisfies
+\eqref{eq:dual} at $X$, including at $s=0$.
+It remains to arrange $HD=Z$.
+
+Define $\Delta(s)=\|Z-D\|_F/\|D\|_F$. Since $\|Z\|_F^2=C$
+and $\langle Z,D\rangle=C-jbs$, we have
+\[
+ \Delta(s)^2=1+\frac{2jbs-C}{rw^2+js^2}.
+\]
+Thus $\Delta(0)^2=jb^2/C=\delta_*^2$ and
+$\Delta(C/(2jb))=1$.
+For any $\delta\in(\delta_*,1)$ continuity gives $s>0$ with
+$\Delta(s)=\delta$. For $\delta=\delta_*$ take $s=0$.
+
+The matrices $D$ and $B=(Z-D)/\delta$ have equal Frobenius norm
+and are distinct, since their coefficients of $Q$ have different
+signs when $s>0$ and only the second is nonzero at $s=0$.
+Let $n=(D-B)/\|D-B\|_F$. The Householder reflection \cite{house}
+\[
+ \mathcal R(A)=A-2\langle n,A\rangle n
+\]
+takes $D$ to $B$, as $2\langle D-B,D\rangle=\|D-B\|_F^2$.
+Consequently $H=I+\delta\mathcal R$ is positive definite and
+$HD=Z$. The optimality condition holds and strict convexity gives
+a unique minimizer. It has rank $k$ for $s>0$.
+At $s=0$ its rank is $r$, although the certificate $P+Q$
+has exactly $k$ unit singular values.
+
+The eigenvalues of $H$ are $1-\delta$ on $\mathbb R n$ and
+$1+\delta$ on its orthogonal complement. The plane spanned by
+$P,Q$ contains $n$ and a nonzero vector orthogonal to $n$.
+Every matrix in the plane has rank at most $k$. Thus both
+extreme Rayleigh quotients are attained already at rank at most
+$k$, certifying the exact isometry constant at order $r+k$.
+
+To realize this loss with measurements, identify $\mathcal M$
+isometrically with $\mathbb R^{d_1d_2}$ and take
+$\mathcal A=H^{1/2}$ and $\xi=\lambda H^{-1/2}E$.
+Then $\mathcal A^*\mathcal A=H$ and $\mathcal A^*\xi=\lambda E$.
+This proves the converse in Theorem~\ref{th:main}.
+
+\section{How unequal must the weights be?}\label{sec:condition}
+
+Suppose now that $H$ is positive definite on the entire matrix
+space. Its condition number is the ratio of its largest eigenvalue
+to its smallest. Theorem~\ref{th:main} gives an exact criterion
+in terms of this ratio at any scale.
+
+\begin{corollary}\label{cor:kappa}
+Fix $\ell>0$, $\kappa\ge1$ and the parameters of
+Theorem~\ref{th:main}. Put $d_\kappa=(\kappa-1)/(\kappa+1)$.
+If $d_\kappa\le\delta_*$, every self-adjoint $H$ with spectrum
+in $[\ell,\kappa\ell]$ gives a unique minimizer of
+\eqref{eq:objective} of rank less than $k$ whenever
+$\rank Y=r$ and $\|E\|\le\varepsilon$.
+
+There exist a self-adjoint $H$ with extreme eigenvalues
+$\ell,\kappa\ell$ and matrices $Y,E$ with $\rank Y=r$ and
+$\|E\|=\varepsilon$ for which the unique minimizer has rank $k$
+if and only if
+\begin{equation}\label{eq:jump}
+ (k-r)(1-\varepsilon)^2
+ < d_\kappa^2\bigl[r(1+\varepsilon)^2+(k-r)(1-\varepsilon)^2\bigr].
+\end{equation}
+Both extreme eigenvalues can then be attained by matrices
+of rank at most $k$.
+\end{corollary}
+\begin{proof}
+Divide $H$ and $\lambda$ by $c_0=\ell(\kappa+1)/2$,
+leaving $E$ fixed. The objective is divided by $c_0$, and the
+normalized spectral interval is $[1-d_\kappa,1+d_\kappa]$.
+The rank bound follows from Sections~\ref{sec:path} and~\ref{sec:angle}.
+For the converse, \eqref{eq:jump} means $d_\kappa>\delta_*$.
+Use the construction of Section~\ref{sec:examples} with
+$\delta=d_\kappa$ and penalty $\lambda/c_0$, then multiply
+the loss operator and the penalty by $c_0$.
+\end{proof}
+
+Without noise the criterion is $k-r<kd_\kappa^2$.
+For $r=1$ and $k=2$ this reduces to $d_\kappa>1/\sqrt2$,
+or $\kappa>3+2\sqrt2$. Thus the strict inequality in the
+opening example is necessary even if all the measurements
+are exact.
+
+\paragraph{Formal verification.}
+The \href{https://github.com/SamPetkov/matrix-lasso-rank}{Lean~4.37.0 proofs}
+cover the rank bound, the sharpness examples and the condition-number
+criterion. They apply to linear maps between finite-dimensional real
+inner product spaces. The formal proof constructs the sensing map
+directly. Section~\ref{sec:examples} uses the positive square root instead.
+
+\paragraph{Use of AI.}
+I used OpenAI models to develop the rank bound and construct the
+examples that show it is sharp. I also used them to write and check
+the Lean proofs and to draft and revise the manuscript.
+
+\input{refs.tex}
+\end{document}
