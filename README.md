@@ -1,6 +1,6 @@
 # A Sharp Rank Bound for the Matrix LASSO
 
-**Samuil Petkov** · [Read the paper](paper/main.pdf) · [Lean proofs](lean/) · [Proof guide](lean/README.md) · [Manuscript and formalization](lean/docs/ERRATA-AND-DEVIATIONS.md)
+**Samuil Petkov** · [Hexagon 2612.12070v1](https://hexagonmath.org/2612.12070) · [Read the paper](paper/main.pdf) · [Lean proofs](lean/) · [Proof guide](lean/README.md) · [Manuscript and formalization](lean/docs/ERRATA-AND-DEVIATIONS.md)
 
 Suppose we observe a rank-one matrix without noise. With ordinary least squares, penalizing the sum of the singular values shrinks the one nonzero singular value. The others stay zero. Can giving some directions more weight produce a second nonzero singular value?
 
